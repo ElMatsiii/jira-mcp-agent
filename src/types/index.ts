@@ -166,6 +166,28 @@ export interface BreakdownTaskResponse {
   subtasks: SuggestedSubtask[];
 }
 
+export interface VelocityHistoryItem {
+  sprintId: string;
+  sprintName: string;
+  committedStoryPoints: number;
+  completedStoryPoints: number;
+  completedDate: string;
+}
+
+export interface ProjectRetrospectiveRequest {
+  projectId: string;
+  projectKey?: string;
+  velocityHistory?: VelocityHistoryItem[];
+}
+
+export interface ProjectRetrospectiveResponse {
+  projectId: string;
+  summary: string;
+  strengths: string[];
+  areasForImprovement: string[];
+  actionableRecommendations: string[];
+}
+
 export interface HealthCheckResponse {
   status: 'ok';
   model: string;

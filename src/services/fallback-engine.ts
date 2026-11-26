@@ -27,6 +27,8 @@ import {
   SuggestedSubtask,
   BreakdownTaskRequest,
   BreakdownTaskResponse,
+  ProjectRetrospectiveRequest,
+  ProjectRetrospectiveResponse,
 } from '../types';
 import { selectElapsedBurndown } from './burndown-window';
 
@@ -747,6 +749,72 @@ export class OfflineFallbackEngine {
     return {
       parentTitle: title,
       subtasks: subtasks.slice(0, maxSubtasks),
+    };
+  }
+
+  /**
+   * Deterministic Project Retrospective:
+   * Generates project retrospective analysis from historical sprint performance.
+   */
+  public static projectRetrospective(request: ProjectRetrospectiveRequest): ProjectRetrospectiveResponse {
+    const projectId = request.projectId;
+    const history = request.velocityHistory || [];
+
+    if (history.length === 0) {
+      return {
+        projectId,
+        summary: 'El proyecto aún no registra sprints completados para evaluar la retrospectiva histórica.',
+        strengths: ['Entorno de trabajo, tablero ágil y repositorios configurados y listos para iteraciones.'],
+        areasForImprovement: ['Aún no se dispone de histórico de velocidad para calibrar la capacidad de los sprints.'],
+        actionableRecommendations: [
+          'Planificar y cerrar al menos el primer sprint para iniciar la recopilación de métricas de velocidad.',
+          'Establecer criterios de estimación consistentes en la historia de usuario para estabilizar la cadencia.',
+        ],
+      };
+    }
+
+    const totalCommitted = history.reduce((sum, s) => sum + (s.committedStoryPoints || 0), 0);
+    const totalCompleted = history.reduce((sum, s) => sum + (s.completedStoryPoints || 0), 0);
+    const ratio = totalCommitted > 0 ? Math.round((totalCompleted / totalCommitted) * 100) : 100;
+    const avgVelocity = (totalCompleted / history.length).toFixed(1);
+
+    const strengths: string[] = [
+      `Se han cerrado con éxito ${history.length} sprint(s) en el ciclo de vida del proyecto.`,
+      `El equipo mantiene una velocidad promedio de entrega de ${avgVelocity} Story Points por sprint.`,
+    ];
+    if (ratio >= 85) {
+      strengths.push(`Alta tasa de cumplimiento de compromisos alcanzando un ${ratio}% de los puntos comprometidos.`);
+    }
+
+    const areasForImprovement: string[] = [];
+    if (ratio < 80) {
+      areasForImprovement.push(
+        `Existe una brecha entre los puntos comprometidos (${totalCommitted} SP) y completados (${totalCompleted} SP), con un cumplimiento del ${ratio}%.`
+      );
+    }
+    if (history.length < 3) {
+      areasForImprovement.push(
+        'El historial cuenta con menos de 3 sprints cerrados, por lo que la predictibilidad estadística aún es preliminar.'
+      );
+    }
+    if (areasForImprovement.length === 0) {
+      areasForImprovement.push('Mantener el balance de capacidad ante posibles incrementos imprevistos de alcance.');
+    }
+
+    const actionableRecommendations: string[] = [
+      `Ajustar la capacidad objetivo para los siguientes sprints alrededor de la velocidad promedio de ${avgVelocity} SP.`,
+      'Monitorear la tasa de bloqueo temprano de incidencias mediante sesiones de refinamiento previas al sprint planning.',
+      'Reforzar la definición de terminado (DoD) para evitar que tareas queden incompletas al cierre de sprint.',
+    ];
+
+    const summary = `Retrospectiva histórica basada en ${history.length} sprint(s) cerrado(s): ${totalCompleted} SP completados de ${totalCommitted} SP comprometidos (${ratio}% de efectividad). Velocidad de referencia: ${avgVelocity} SP.`;
+
+    return {
+      projectId,
+      summary,
+      strengths,
+      areasForImprovement,
+      actionableRecommendations,
     };
   }
 }

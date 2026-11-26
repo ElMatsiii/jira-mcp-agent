@@ -20,6 +20,8 @@ import {
   GenerateAcceptanceCriteriaResponse,
   BreakdownTaskRequest,
   BreakdownTaskResponse,
+  ProjectRetrospectiveRequest,
+  ProjectRetrospectiveResponse,
   AIServiceResult,
 } from '../types';
 import {
@@ -29,6 +31,7 @@ import {
   taskBreakdownResponseSchema,
   storyEstimationResponseSchema,
   acceptanceCriteriaResponseSchema,
+  projectRetrospectiveResponseSchema,
 } from '../schemas/gemini-schemas';
 import {
   SYSTEM_SCRUM_MASTER_INSTRUCTION,
@@ -38,6 +41,7 @@ import {
   buildEstimatePrompt,
   buildGherkinPrompt,
   buildBreakdownTaskPrompt,
+  buildProjectRetrospectivePrompt,
 } from '../prompts/templates';
 import { OfflineFallbackEngine } from './fallback-engine';
 import { selectElapsedBurndown } from './burndown-window';
@@ -432,5 +436,21 @@ export class GeminiService {
       result.data.subtasks = result.data.subtasks.map((subtask) => ({ ...subtask, title: stripProjectKeyPrefix(subtask.title, key) }));
     }
     return result;
+  }
+
+  /**
+   * Project Retrospective
+   */
+  public async projectRetrospective(request: ProjectRetrospectiveRequest): Promise<AIServiceResult<ProjectRetrospectiveResponse>> {
+    return this.safeExecute<ProjectRetrospectiveResponse>(
+      'projectRetrospective',
+      (signal) =>
+        this.generateJson<ProjectRetrospectiveResponse>(
+          buildProjectRetrospectivePrompt(request.projectId, request.projectKey, request.velocityHistory),
+          { temperature: 0.2, responseSchema: projectRetrospectiveResponseSchema },
+          signal
+        ),
+      () => OfflineFallbackEngine.projectRetrospective(request)
+    );
   }
 }

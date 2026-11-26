@@ -241,3 +241,36 @@ export const acceptanceCriteriaResponseSchema: Schema = {
   },
   required: ['acceptanceCriteriaGherkin', 'scenariosCount'],
 };
+
+/**
+ * Structured schema for Project Retrospective
+ */
+export const projectRetrospectiveResponseSchema: Schema = {
+  type: Type.OBJECT,
+  properties: {
+    projectId: {
+      type: Type.STRING,
+      description: 'The project identifier',
+    },
+    summary: {
+      type: Type.STRING,
+      description: 'Executive retrospective summary of the project historical trajectory',
+    },
+    strengths: {
+      type: Type.ARRAY,
+      description: 'Key demonstrated strengths and positive patterns across completed sprints',
+      items: { type: Type.STRING },
+    },
+    areasForImprovement: {
+      type: Type.ARRAY,
+      description: 'Identified friction points, estimation inaccuracies, or delivery risks',
+      items: { type: Type.STRING },
+    },
+    actionableRecommendations: {
+      type: Type.ARRAY,
+      description: 'Actionable agile recommendations for future sprint planning and execution',
+      items: { type: Type.STRING },
+    },
+  },
+  required: ['projectId', 'summary', 'strengths', 'areasForImprovement', 'actionableRecommendations'],
+};

@@ -188,3 +188,28 @@ Instructions:
 ${SPANISH_OUTPUT_RULE}`;
 }
 
+/**
+ * Builds prompt for Project Retrospective
+ */
+export function buildProjectRetrospectivePrompt(
+  projectId: string,
+  projectKey: string = 'JIRA',
+  velocityHistory: any[] = []
+): string {
+  return `Perform an agile project-level retrospective based on the historical velocity and delivery track record:
+
+Project ID: ${projectId}
+Project Key: ${projectKey}
+Historical Closed Sprints (oldest to newest):
+${JSON.stringify(velocityHistory, null, 2)}
+
+Instructions:
+1. Analyze the delivery trend across sprints (committed vs completed story points).
+2. Highlight team consistency, predictability, and delivery strengths.
+3. Identify areas for improvement (e.g. over-committing, velocity fluctuations, scope volatility).
+4. Provide 3-5 concrete, actionable recommendations for future sprints.
+5. Provide a clear executive summary of the project delivery health.
+
+${SPANISH_OUTPUT_RULE}`;
+}
+

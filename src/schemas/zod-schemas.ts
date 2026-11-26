@@ -25,6 +25,9 @@ import {
   BreakdownTaskRequest,
   BreakdownTaskResponse,
   HealthCheckResponse,
+  VelocityHistoryItem,
+  ProjectRetrospectiveRequest,
+  ProjectRetrospectiveResponse,
 } from '../types';
 
 // --- Common Agile Enums ---
@@ -226,4 +229,27 @@ export const HealthCheckResponseSchema = z.object({
   mode: z.enum(['live', 'mock']),
   version: z.string(),
   timestamp: z.string(),
+});
+
+// --- 10. Project Retrospective Schemas ---
+export const VelocityHistoryItemSchema = z.object({
+  sprintId: z.string().min(1),
+  sprintName: z.string().default(''),
+  committedStoryPoints: z.number().int().nonnegative().default(0),
+  completedStoryPoints: z.number().int().nonnegative().default(0),
+  completedDate: z.string().default(''),
+});
+
+export const ProjectRetrospectiveInputSchema = z.object({
+  projectId: z.string({ required_error: 'projectId is required' }).trim().min(1, 'projectId is required'),
+  projectKey: z.string().optional().default('JIRA'),
+  velocityHistory: z.array(VelocityHistoryItemSchema).optional().default([]),
+});
+
+export const ProjectRetrospectiveResponseSchema = z.object({
+  projectId: z.string(),
+  summary: z.string(),
+  strengths: z.array(z.string()),
+  areasForImprovement: z.array(z.string()),
+  actionableRecommendations: z.array(z.string()).min(1),
 });
